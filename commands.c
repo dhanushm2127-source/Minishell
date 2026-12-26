@@ -2,7 +2,7 @@
 
 #include "shell.h"
 
-extern char *external_cmd[152];
+
 char *builtins[] = {"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dirs", "let", "eval",
 					"set", "unset", "export", "declare", "typeset", "readonly", "getopts", "source",
 					"exit", "exec", "shopt", "caller", "true", "type", "hash", "bind", "help", NULL};
@@ -11,15 +11,45 @@ char *builtins[] = {"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dir
 void extract_external_commands(char **external_commands)
 {
 	//s1 -- open file in read mode and read till \n
-	//s2 -- take a length of first cmd
-	//s3 -- allocate col memory based on the length
-	//s4 -- store teh cmd[] in external_cmd[][]
+	char cmd[50];
+	int fd = open("external_cmd.txt", O_RDONLY);
+	if(fd == -1)
+	{
+		printf("Failed to open failed\n");
+		return;
+	}
+
+	int i = 0, j = 0;
+	char ch;
+	while(read(fd, &ch, 1) > 0)
+	{
+		if(ch == '\n')
+		{
+			cmd[i] = '\0';
+			external_commands[j] = malloc(strlen(cmd) + 1);
+			strcpy(external_commands[j], cmd);
+			j++;
+			i = 0;
+		}
+		else
+		{
+			cmd[i] = ch;
+			i++;
+		}
+	}
+	external_commands[j] = NULL;
+	close(fd);
 }
 
 char *get_command(char *input_string)
 {
-	//fetch the first word  -> input_str =  ls - l
-	// fetch only the ls and return 
+	char cmd[40];
+	sscanf(input_string, "%s", cmd);
+	char *command = malloc(strlen(cmd) + 1);
+	if(command == NULL)
+		return -1;
+	strcpy(command, cmd);
+	return command;
 }
 
 int check_command_type(char *command)
@@ -35,6 +65,7 @@ int check_command_type(char *command)
 	}
 
 	//compare cmd[] with external_cmd[][]
+	extern char *external_cmd[152];
 	for(int i = 0; external_cmd[i] != NULL; i++)
 	{
 		//if it is matching 
@@ -43,32 +74,31 @@ int check_command_type(char *command)
 			return EXTERNAL;
 		}
 	}
-
 	//else 
 	return NO_COMMAND;
 }
 
 void execute_internal_commands(char *input_string)
 {
-/*	1. cd
-		2. pwd
-		3. exit
+	// 1. cd
+	// 2. pwd
+	// 3. exit
 
 	//Check the input_string contain cd or not
-	//If it is 
+	if(strncmp(input_string, "cd ", 3) == 0)
+	{
 		chdir(input_string + 3);
-
-
-	//Check the input_string contain cd or not
-	//If it is
+	}
+	else if(strcmp(string_string, "pwd") == 0)//Check the input_string contain cd or not
+	{
 		char buff[50]
 		getcwd(buff, 50)
-		print the buff
-
-	//Check the input_string contains exit or not
-	//If it is 
-		exit(0)
-*/
+		printf("%s\n", buff);
+	}
+	else if(strcmp(input_string, "exit") == 0)//Check the input_string contains exit or not
+	{
+		exit(0);
+	}
 }
 
 void execute_external_commands(char *input_string)

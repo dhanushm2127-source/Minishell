@@ -65,6 +65,7 @@ void scan_input(char *prompt, char *input_string)
                 if(pid > 0)
                 {
                     //Parent
+                    wait(NULL);
                 }
                 else if(pid == 0)
                 {

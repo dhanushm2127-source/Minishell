@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "shell.h"
 
-char prompt[] = "minishell$ :";
+char prompt[] = "minishell$: ";
 char input_str[30];
 
 int main()
