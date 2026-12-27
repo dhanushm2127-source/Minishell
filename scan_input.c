@@ -5,7 +5,7 @@
 
 int pid;
 char *external_cmd[152];
-extern char *prompt;
+extern char prompt[];
 
 void signal_handler(int signum)
 {
@@ -29,7 +29,7 @@ void scan_input(char *prompt, char *input_string)
 
     while(1)
     {
-        printf("%s", prompt);
+        printf(ANSI_COLOR_GREEN "%s" ANSI_COLOR_RESET, prompt);
         scanf(" %[^\n]", input_string);
 
         //Check the input_str contain PS1= or not

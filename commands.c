@@ -46,8 +46,6 @@ char *get_command(char *input_string)
 	char cmd[40];
 	sscanf(input_string, "%s", cmd);
 	char *command = malloc(strlen(cmd) + 1);
-	if(command == NULL)
-		return -1;
 	strcpy(command, cmd);
 	return command;
 }
@@ -89,10 +87,10 @@ void execute_internal_commands(char *input_string)
 	{
 		chdir(input_string + 3);
 	}
-	else if(strcmp(string_string, "pwd") == 0)//Check the input_string contain cd or not
+	else if(strcmp(input_string, "pwd") == 0)//Check the input_string contain cd or not
 	{
-		char buff[50]
-		getcwd(buff, 50)
+		char buff[50];
+		getcwd(buff, 50);
 		printf("%s\n", buff);
 	}
 	else if(strcmp(input_string, "exit") == 0)//Check the input_string contains exit or not
@@ -112,4 +110,84 @@ void execute_external_commands(char *input_string)
 	//if pipe is present 
 		write a n-pipe logic
 */
+	char *arr[30];
+	int cmd_index[30];
+	int cmd_size = -1;
+    int i = 0;
+
+	cmd_index[0] = 0;
+
+    char *token = strtok(input_string, " ");
+
+    while (token != NULL)
+    {
+		if(strcmp(token, "|") == 0)
+		{
+        	arr[i] = NULL;
+			i++;
+        	cmd_index[cmd_size] = i;
+			cmd_size++;
+		}
+		else
+		{
+			arr[i] = token;
+			i++;
+		}
+		token = strtok(NULL, " ");
+    }
+
+    arr[i] = NULL;
+
+	
+	
+	if(cmd_size == 1)
+	{
+		execvp(arr[0], arr);
+	}
+	else
+	{
+		pipe_execvp(arr,cmd_index,cmd_size);
+	}
+}
+
+
+void pipe_execvp(char *argv[],int *cmd_indx,int cmd_size)
+{
+	int stdin = dup(0);
+	int stdout = dup(1);
+
+	int fd[2];
+	for(int i=0;i<cmd_size;i++)
+	{
+		if(i < cmd_size-1)
+		{
+			if(pipe(fd)==-1)
+				return;
+		}
+
+		int pid = fork();
+		if(pid > 0)
+		{
+			if(i < cmd_size-1)
+			{
+				close(fd[1]);
+				dup2(fd[0],0);
+				close(fd[0]);
+			}
+			wait(NULL);
+		}
+		else if(pid == 0)
+		{
+			if(i < cmd_size-1)
+			{
+				close(fd[0]);
+				dup2(fd[1],1);
+			}
+			execvp(argv[cmd_indx[i]],argv+cmd_indx[i]);
+		}	
+	}
+	dup2(stdin,0);
+	dup2(stdout,1);
+	close(stdin);
+	close(stdout);
 }
