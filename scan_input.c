@@ -4,8 +4,11 @@
 #include <signal.h>
 
 int pid;
+int status;
 char *external_cmd[152];
 extern char prompt[];
+extern char input_str[30];
+
 
 void signal_handler(int signum)
 {
@@ -17,7 +20,15 @@ void signal_handler(int signum)
     else if(signum == SIGTSTP)
     {
         if(pid == 0)
-        printf("%s", prompt);
+        {
+            printf("%s", prompt);
+        }
+        else
+            insert_first(input_str); //Store all the stopped process in the SLL
+    }
+    else if(signum == SIGCHLD)
+    {
+        //Clear the resources
     }
 }
 
@@ -30,6 +41,9 @@ void scan_input(char *prompt, char *input_string)
     while(1)
     {
         printf(ANSI_COLOR_GREEN "%s" ANSI_COLOR_RESET, prompt);
+        char curr_dir[50];
+        getcwd(curr_dir, 50);
+        printf(ANSI_COLOR_BLUE "%s"": " ANSI_COLOR_RESET, curr_dir);
         scanf(" %[^\n]", input_string);
 
         //Check the input_str contain PS1= or not
@@ -60,12 +74,11 @@ void scan_input(char *prompt, char *input_string)
             else if(ret == EXTERNAL)
             {
                 //Logic for executing external cmd
-
                 pid = fork();
                 if(pid > 0)
                 {
                     //Parent
-                    wait(NULL);
+                    waitpid(pid, &status, WUNTRACED);
                 }
                 else if(pid == 0)
                 {

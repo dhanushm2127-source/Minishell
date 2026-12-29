@@ -2,10 +2,12 @@
 
 #include "shell.h"
 
+Stop_t *head = NULL;
+extern int status;
 
 char *builtins[] = {"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dirs", "let", "eval",
 					"set", "unset", "export", "declare", "typeset", "readonly", "getopts", "source",
-					"exit", "exec", "shopt", "caller", "true", "type", "hash", "bind", "help", NULL};
+					"exit", "exec", "shopt", "caller", "true", "type", "hash", "bind", "help", "jobs", "fg", "bg", NULL}; //fgbg commands
 
 
 void extract_external_commands(char **external_commands)
@@ -81,6 +83,12 @@ void execute_internal_commands(char *input_string)
 	// 1. cd
 	// 2. pwd
 	// 3. exit
+	// 4. echo $$
+	// 5. echo $?
+	// 6. echo $SHELL
+	// 7. jobs
+	// 8. fg
+	// 9. bg
 
 	//Check the input_string contain cd or not
 	if(strncmp(input_string, "cd ", 3) == 0)
@@ -97,22 +105,43 @@ void execute_internal_commands(char *input_string)
 	{
 		exit(0);
 	}
+	else if(strcmp(input_string, "echo $$") == 0)//Check the input_str contains echo $$ or not
+	{
+		printf("PID : %d\n", getpid());
+	}
+	else if(strcmp(input_string, "echo $?") == 0)//Check the input_str contains echo $? or not
+	{
+		printf("%d\n", WEXITSTATUS(status));
+	}
+	else if(strcmp(input_string, "echo $SHELL") == 0)//Check the input_str contains echo $SHELL or not
+	{
+		printf("%s\n", getenv("SHELL"));
+	}
+	else if(strcmp(input_string, "jobs") == 0)//Check the input_str contains jobs or not
+	{
+		print_list();
+	}
+	else if(strcmp(input_string, "fg") == 0)//Check the input_str contains fg or not
+	{
+		//Using kill systemcall(man 2 kill)
+		kill(head -> pid, SIGCONT);
+		waitpid(head -> pid, &status, WUNTRACED);
+		delete_first();
+	}
+	else if(strcmp(input_string, "bg") == 0)//Check the input_str contains bg or not
+	{
+		kill(head -> pid, SIGCONT);
+		signal(SIGCHLD, signal_handler);
+		delete_first();
+	}
 }
 
 void execute_external_commands(char *input_string)
 {
-/*
-	//Convert the 1d arr[] to 2d arr[][]   (where ' ' is occur increment the row )
-	//Pipe is present or not 
-	//if pipe is not present
-		execvp(arr[0], arr)
 
-	//if pipe is present 
-		write a n-pipe logic
-*/
 	char *arr[30];
 	int cmd_index[30];
-	int cmd_size = -1;
+	int cmd_size = 1;
     int i = 0;
 
 	cmd_index[0] = 0;
@@ -190,4 +219,54 @@ void pipe_execvp(char *argv[],int *cmd_indx,int cmd_size)
 	dup2(stdout,1);
 	close(stdin);
 	close(stdout);
+}
+
+
+int insert_first(char *input_string)
+{
+	Stop_t *newNode = malloc(sizeof(Stop_t));
+	newNode -> pid = getpid();
+	strcpy(newNode -> cmd, input_string);
+	newNode -> link = NULL;
+	if(head == NULL)
+	{
+		head = newNode;
+		return SUCCESS;
+	}
+	else
+	{
+		newNode -> link = head;
+		head = newNode;
+		return SUCCESS;
+	}
+}
+
+int delete_first(void)
+{
+	if(head == NULL)
+	{
+		return FAILURE;
+	}
+	Stop_t *temp = head;
+	head = temp -> link;
+	free(temp);
+	return SUCCESS;
+}
+
+int print_list(void)
+{
+	if(head == NULL)
+	{
+		printf("No stopped jobs\n");
+		return FAILURE;
+	}
+
+	Stop_t *temp = head;
+
+	while(temp != NULL)
+	{
+		printf("%s\n", temp -> cmd);
+		temp = temp -> link;
+	}
+	return SUCCESS;
 }

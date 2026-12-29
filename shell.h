@@ -13,7 +13,9 @@
 #include <sys/wait.h>
  
 
-#define BUILTIN		1
+#define FAILURE     -1
+#define SUCCESS     0
+#define BUILTIN	    1
 #define EXTERNAL	2
 #define NO_COMMAND  3
 
@@ -24,6 +26,13 @@
 #define ANSI_COLOR_MAGENTA "\x1b[35m"
 #define ANSI_COLOR_CYAN    "\x1b[36m"
 #define ANSI_COLOR_RESET   "\x1b[0m"
+
+typedef struct node
+{
+    int pid;
+    char cmd[25];
+    struct node *link;
+}Stop_t;
 
 
 void scan_input(char *prompt, char *input_string);
@@ -40,5 +49,9 @@ void extract_external_commands(char **external_commands);
 
 int convert_1D_to_2D(char *argv[],char *input_string);
 void pipe_execvp(char *argv[],int *cmd_indx,int cmd_size);
+int insert_first(char *input_string);
+int delete_first(void);
+int print_list(void);
+
 
 #endif
