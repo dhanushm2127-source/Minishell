@@ -15,13 +15,19 @@ void signal_handler(int signum)
     if(signum == SIGINT)
     {
         if(pid == 0)
-        printf("%s", prompt);
+        {
+            printf("\n");
+            display_prompt(prompt);
+            fflush(stdout);
+        }
     }
     else if(signum == SIGTSTP)
     {
         if(pid == 0)
         {
-            printf("%s", prompt);
+            printf("\n");
+            display_prompt(prompt);
+            fflush(stdout);
         }
         else
             insert_first(input_str); //Store all the stopped process in the SLL
@@ -40,11 +46,8 @@ void scan_input(char *prompt, char *input_string)
 
     while(1)
     {
-        printf(ANSI_COLOR_GREEN "%s" ANSI_COLOR_RESET, prompt);
-        char curr_dir[50];
-        getcwd(curr_dir, 50);
-        printf(ANSI_COLOR_BLUE "%s"": " ANSI_COLOR_RESET, curr_dir);
-        scanf(" %[^\n]", input_string);
+        display_prompt(prompt);
+        scanf(" %[^\n]", input_string);         
 
         //Check the input_str contain PS1= or not
         if(strncmp(input_string, "PS1=", 4) == 0)

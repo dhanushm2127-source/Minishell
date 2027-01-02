@@ -7,9 +7,15 @@ extern int status;
 
 char *builtins[] = {"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dirs", "let", "eval",
 					"set", "unset", "export", "declare", "typeset", "readonly", "getopts", "source",
-					"exit", "exec", "shopt", "caller", "true", "type", "hash", "bind", "help", "jobs", "fg", "bg", NULL}; //fgbg commands
+					"exit", "exec", "shopt", "caller", "true", "type", "hash", "bind", "help", "jobs", "fg", "bg", NULL}; 
 
-
+void display_prompt(char *prompt)
+{
+	char curr_dir[50];
+    getcwd(curr_dir, 50);
+	printf(ANSI_COLOR_GREEN "%s" ANSI_COLOR_RESET, prompt);
+    printf(ANSI_COLOR_BLUE "%s"": " ANSI_COLOR_RESET, curr_dir);
+}
 void extract_external_commands(char **external_commands)
 {
 	//s1 -- open file in read mode and read till \n

@@ -27,26 +27,31 @@
 #define ANSI_COLOR_CYAN    "\x1b[36m"
 #define ANSI_COLOR_RESET   "\x1b[0m"
 
+
 typedef struct node
 {
     int pid;
+    int status;
+    int job_id;
     char cmd[25];
-    struct node *link;
+    struct node *next;
+    struct node *prev;
 }Stop_t;
 
 
 void scan_input(char *prompt, char *input_string);
 char *get_command(char *input_string);
 
-void copy_change(char *prompt, char *input_string);
+//void copy_change(char *prompt, char *input_string);
 
 int check_command_type(char *command);
-void echo(char *input_string, int status);
+//void echo(char *input_string, int status);
 void execute_internal_commands(char *input_string);
 void execute_external_commands(char *input_string);
 void signal_handler(int sig_num);
 void extract_external_commands(char **external_commands);
 
+void display_prompt(char *prompt);
 int convert_1D_to_2D(char *argv[],char *input_string);
 void pipe_execvp(char *argv[],int *cmd_indx,int cmd_size);
 int insert_first(char *input_string);
